@@ -24,7 +24,7 @@ import { Platform } from "react-native";
 // Everything else (iOS simulator, web, physical device) uses localhost
 // by default — override for physical devices.
 
-const LAN_IP = "10.0.0.232"; // Your Mac's LAN IP (from Expo output)
+const LAN_IP = "10.0.0.37"; // Your Mac's LAN IP (from Expo output)
 const LOCALHOST = Platform.OS === "android" ? "10.0.2.2" : LAN_IP;
 
 /**
