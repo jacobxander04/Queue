@@ -1,6 +1,8 @@
 {
   "bars": [
     {
+      "pk": "BAR#acs-bar-and-grills",
+      "sk": "META",
       "bar_id": "acs-bar-and-grill",
       "name": "ACs Bar and Grill",
       "city": "Charleston",
@@ -10,6 +12,8 @@
       "image_url": "s3://barline-images/acs.jpg"
     },
     {
+        "pk": "BAR#ritual-rooftop-restaurant-and-lounge",
+        "sk": "META",
         "bar_id": "ritual-rooftop-restaurant-and-lounge",
         "name": "Ritual Rooftop Restaurant & Lounge",
         "city": "Charleston",
@@ -19,6 +23,8 @@
         "image_url": "s3://barline-images/ritual.jpg"
     },
     {
+        "pk": "BAR#uptown-social",
+        "sk": "META",
         "bar_id": "uptown-social",
         "name": "Uptown Social",
         "city": "Charleston",
@@ -28,6 +34,8 @@
         "image_url": "s3://barline-images/uptown.jpg"
     },
     {
+        "pk": "BAR#share-house",
+        "sk": "META",
         "bar_id": "share-house",
         "name": "Share House",
         "city": "Charleston",
@@ -37,6 +45,8 @@
         "image_url": "s3://barline-images/sharehouse.jpg"
     },
     {
+        "pk": "BAR#saltwater-cowboys",
+        "sk": "META",
         "bar_id":"saltwater-cowboys",
         "name": "Saltwater Cowboys",
         "city": "Charleston",
