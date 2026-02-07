@@ -138,7 +138,7 @@ def get_recent_wait_times(bar_id: str) -> List[dict]:
         cutoff_time = (datetime.utcnow() - timedelta(hours=1)).isoformat()  # Get wait times from the last hour
 
         items = dynamo_client.query(
-            key_condition_expression="pk = :pk AND beginswith(sk, :sk_prefix)",
+            key_condition_expression="pk = :pk AND begins_with(sk, :sk_prefix)",
             expression_attribute_values={
                 ":pk": f"BAR#{bar_id}",
                 ":sk_prefix": "REPORT#"
