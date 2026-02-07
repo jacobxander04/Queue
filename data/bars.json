@@ -8,6 +8,42 @@
       "address": "467 King Street",
       "zip_code": "29403",
       "image_url": "s3://barline-images/acs.jpg"
+    },
+    {
+        "bar_id": "ritual-rooftop-restaurant-and-lounge",
+        "name": "Ritual Rooftop Restaurant & Lounge",
+        "city": "Charleston",
+        "state": "South Carolina",
+        "address": "145 Calhoun St UNIT 301",
+        "zip_code": "29401",
+        "image_url": "s3://barline-images/ritual.jpg"
+    },
+    {
+        "bar_id": "uptown-social",
+        "name": "Uptown Social",
+        "city": "Charleston",
+        "state": "South Carolina",
+        "address": "578 King Street",
+        "zip_code": "29403",
+        "image_url": "s3://barline-images/uptown.jpg"
+    },
+    {
+        "bar_id": "share-house",
+        "name": "Share House",
+        "city": "Charleston",
+        "state": "South Carolina",
+        "address": "29 Ann St",
+        "zip_code": "29401",
+        "image_url": "s3://barline-images/sharehouse.jpg"
+    },
+    {
+        "bar_id":"saltwater-cowboys",
+        "name": "Saltwater Cowboys",
+        "city": "Charleston",
+        "state": "South Carolina",
+        "address": "130 Mill St",
+        "zip_code": "29464",
+        "image_url": "s3://barline-images/saltwatercowboys.jpg"
     }
   ]
 }
