@@ -1,0 +1,13 @@
+{
+  "bars": [
+    {
+      "bar_id": "acs-bar-and-grill",
+      "name": "ACs Bar and Grill",
+      "city": "Charleston",
+      "state": "South Carolina",
+      "address": "467 King Street",
+      "zip_code": "29403",
+      "image_url": "s3://barline-images/acs.jpg"
+    }
+  ]
+}

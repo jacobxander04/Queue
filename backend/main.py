@@ -12,3 +12,8 @@ Can be switched to DynamoDB via environment variable.
 """
 
 from fastapi import FastAPI
+from backend.storage.dynamo_client import DynamoClient
+
+dynamo_client = DynamoClient()
+
+
