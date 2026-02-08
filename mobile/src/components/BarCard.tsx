@@ -13,7 +13,7 @@
  */
 
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity, Image } from "react-native";
 import { BarDetail } from "../types/models";
 import { colors, getWaitTimeColor, formatWaitTime } from "../theme/colors";
 import { spacing, radii, fontSizes } from "../theme/spacing";
@@ -30,7 +30,10 @@ export default function BarCard({ bar, onPress }: BarCardProps) {
       activeOpacity={0.7}
       onPress={() => onPress(bar.bar_id)}
     >
-      {/* Left side — bar info */}
+      {bar.image_url && (
+        <Image source={{ uri: bar.image_url }} style={styles.thumbnail} />
+      )}
+
       <View style={styles.cardBody}>
         <Text style={styles.cardName}>{bar.name}</Text>
         <Text style={styles.cardAddress}>{bar.address}</Text>
@@ -65,6 +68,13 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  thumbnail: {
+    width: 60,
+    height: 60,
+    borderRadius: radii.md,
+    marginRight: spacing.md,
+    backgroundColor: colors.border,
   },
   cardBody: {
     flex: 1,

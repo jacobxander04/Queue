@@ -18,6 +18,7 @@ import {
   ScrollView,
   RefreshControl,
   StyleSheet,
+  Image,
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/AppNavigator";
@@ -110,7 +111,12 @@ export default function BarDetailScreen({ route, navigation }: Props) {
         />
       }
     >
-      {/* ── Header section ──────────────────────────────────────────── */}
+      {/* Hero image */}
+      {bar.image_url && (
+        <Image source={{ uri: bar.image_url }} style={styles.heroImage} />
+      )}
+
+      {/* Header section */}
       <View style={styles.headerSection}>
         <Text style={styles.barName}>{bar.name}</Text>
 
@@ -190,6 +196,13 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingBottom: 40,
+  },
+
+  // Hero image
+  heroImage: {
+    width: "100%",
+    height: 200,
+    backgroundColor: colors.border,
   },
 
   // Header

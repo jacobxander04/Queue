@@ -49,6 +49,28 @@ app.add_middleware(
 # Initialize a Dynamo client
 dynamo_client = DynamoClient()
 
+# ── Helper Functions ────────────────────────────────────────────────
+
+def convert_s3_uri_to_url(s3_uri: str) -> str:
+    """
+    Convert S3 URI to public HTTPS URL.
+    
+    Example:
+        s3://barline-images/acs.jpg 
+        -> https://barline-images.s3.amazonaws.com/acs.jpg
+    """
+    if not s3_uri or not s3_uri.startswith("s3://"):
+        return s3_uri
+    
+    # Parse s3://bucket/key
+    parts = s3_uri.replace("s3://", "").split("/", 1)
+    bucket = parts[0]
+    key = parts[1] if len(parts) > 1 else ""
+    
+    return f"https://{bucket}.s3.amazonaws.com/{key}"
+
+# ── Endpoints ───────────────────────────────────────────────────────
+
 @app.get("/", tags=["Health"])
 def health_check():
     """Health check endpoint to verify API is running."""
@@ -81,7 +103,7 @@ def get_bars():
                 state=item["state"],
                 address=item["address"],
                 zip_code=item["zip_code"],
-                image_url=item["image_url"],
+                image_url=convert_s3_uri_to_url(item["image_url"]),
                 current_wait_time=calculate_average_wait_time(wait_times),
                 report_count=len(wait_times),
                 last_updated=get_last_updated(wait_times)
@@ -122,7 +144,7 @@ def get_bar_details(bar_id: str):
             state=bar_item['state'],
             address=bar_item['address'],
             zip_code=bar_item['zip_code'],
-            image_url=bar_item['image_url'],
+            image_url=convert_s3_uri_to_url(bar_item['image_url']),
             current_wait_time=calculate_average_wait_time(wait_times),
             report_count=len(wait_times),
             last_updated=get_last_updated(wait_times)
