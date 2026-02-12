@@ -17,6 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Dict, Optional
 from dotenv import load_dotenv
 from datetime import datetime, timedelta
+from uuid import uuid4
 
 from backend.models import (
     BarsListResponse, 
@@ -82,12 +83,12 @@ def get_bars():
 
     try:
         filter_expression = "sk = :sk"
-        expression_values = {":sk": "META"}
+        expression_attribute_values = {":sk": "META"}
 
         # Scan the table for items with sk = "META" to get all bar metadata
         items = dynamo_client.scan(
             filter_expression=filter_expression,
-            expression_attribute_values=expression_values
+            expression_attribute_values=expression_attribute_values
         )
 
         # Convert to Bar items
@@ -154,6 +155,67 @@ def get_bar_details(bar_id: str):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error fetching bar details: {str(e)}")
+    
+@app.post("/bars/{bar_id}/report", response_model=WaitTimeReportResponse, tags=["Reports"])
+def submit_wait_time_report(bar_id: str, report: WaitTimeReportRequest):
+    """Submit a wait time report for a bar."""
+    try:
+        # Verify bar exists
+        bar_item = dynamo_client.get_item(
+            key={"pk": f"BAR#{bar_id}", "sk": "META"}
+        )
+        
+        if not bar_item:
+            raise HTTPException(status_code=404, detail=f"Bar '{bar_id}' not found")
+        
+        # Create report with unique ID and timestamp
+        report_id = str(uuid4())
+        timestamp = datetime.utcnow().isoformat()
+        
+        # Store in DynamoDB
+        report_item = {
+            "pk": f"BAR#{bar_id}",
+            "sk": f"REPORT#{report_id}",
+            "report_id": report_id,
+            "bar_id": bar_id,
+            "wait_time_minutes": report.wait_time_minutes,
+            "timestamp": timestamp,
+            "accuracy_votes": 0
+        }
+        
+        dynamo_client.put_item(report_item)
+        
+        return WaitTimeReportResponse(
+            report_id=report_id,
+            bar_id=bar_id,
+            wait_time_minutes=report.wait_time_minutes,
+            timestamp=datetime.fromisoformat(timestamp),
+            accuracy_votes=0
+        )
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error submitting report: {str(e)}")
+    
+@app.get("/bars/{bar_id}/reports", response_model=List[WaitTimeReportResponse], tags=["Reports"])
+def get_bar_reports(bar_id: str):
+    """Get recent wait time reports for a specific bar."""
+    try:
+        reports = get_recent_wait_times(bar_id)
+        
+        return [
+            WaitTimeReportResponse(
+                report_id=report.get('report_id'),
+                bar_id=report.get('bar_id'),
+                wait_time_minutes=report.get('wait_time_minutes'),
+                timestamp=datetime.fromisoformat(report.get('timestamp')),
+                accuracy_votes=report.get('accuracy_votes', 0)
+            )
+            for report in reports
+        ]
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error fetching reports: {str(e)}")
 
 def get_recent_wait_times(bar_id: str) -> List[dict]:
     try:

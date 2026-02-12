@@ -27,6 +27,20 @@ def load_bars_data(filepath: str) -> list:
         data = json.load(f)
     return data.get('bars', [])
 
+def format_bar_for_dynamo(bar: dict) -> dict:
+    """Format a bar record for DynamoDB insertion."""
+    return {
+        "pk": f"BAR#{bar['bar_id']}",
+        "sk": "META",
+        "bar_id": bar['bar_id'],
+        "name": bar['name'],
+        "city": bar['city'],
+        "state": bar['state'],
+        "address": bar['address'],
+        "zip_code": bar['zip_code'],
+        "image_url": bar['image_url']
+    }
+
 
 def seed_bars():
     """Load bars from JSON and insert into DynamoDB."""
@@ -47,7 +61,8 @@ def seed_bars():
     print("Inserting bars into DynamoDB...")
     for bar in bars:
         try:
-            client.put_item(bar)
+            formatted_bar = format_bar_for_dynamo(bar)
+            client.put_item(formatted_bar)
             print(f"✓ Inserted: {bar['name']}")
         except Exception as e:
             print(f"✗ Error inserting {bar['name']}: {e}")
