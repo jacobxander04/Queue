@@ -13,7 +13,7 @@
  */
 
 import { BASE_URL, REQUEST_TIMEOUT_MS } from "./config";
-import { BarsListResponse, BarDetail } from "../types/models";
+import { BarsListResponse, BarDetail, WaitTimeReport } from "../types/models";
 
 // ── Internal helpers ───────────────────────────────────────────────────
 
@@ -98,4 +98,31 @@ export async function fetchBarDetail(barId: string): Promise<BarDetail> {
 
   const response = await fetchWithTimeout(url);
   return handleResponse<BarDetail>(response);
+}
+
+/**
+ * Submit a wait time report for a bar.
+ *
+ * Calls: POST /bars/{barId}/report
+ * Returns: WaitTimeReport
+ */
+export async function submitWaitTimeReport(
+  barId: string,
+  waitTimeMinutes: number
+): Promise<WaitTimeReport> {
+  const url = `${BASE_URL}/bars/${encodeURIComponent(barId)}/report`;
+  console.log(`[API] POST ${url}`, { wait_time_minutes: waitTimeMinutes });
+
+  const response = await fetchWithTimeout(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      bar_id: barId,
+      wait_time_minutes: waitTimeMinutes,
+    }),
+  });
+
+  return handleResponse<WaitTimeReport>(response);
 }

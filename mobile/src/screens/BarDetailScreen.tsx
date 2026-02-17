@@ -19,13 +19,15 @@ import {
   RefreshControl,
   StyleSheet,
   Image,
+  TouchableOpacity,
 } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { RootStackParamList } from "../navigation/AppNavigator";
 import { BarDetail } from "../types/models";
-import { fetchBarDetail } from "../services/api";
+import { fetchBarDetail, submitWaitTimeReport } from "../services/api";
 import LoadingState from "../components/LoadingState";
 import ErrorState from "../components/ErrorState";
+import SubmitReportModal from "../components/SubmitReportModal";
 import { colors, getWaitTimeColor, formatWaitTime } from "../theme/colors";
 import { spacing, radii, fontSizes } from "../theme/spacing";
 
@@ -39,6 +41,7 @@ export default function BarDetailScreen({ route, navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showReportModal, setShowReportModal] = useState(false);
 
   // ── Data fetching ──────────────────────────────────────────────────
   const loadBarDetail = useCallback(async () => {
@@ -70,6 +73,18 @@ export default function BarDetailScreen({ route, navigation }: Props) {
     loadBarDetail();
   }, [loadBarDetail]);
 
+  // Submit wait time report handler
+  const handleSubmitReport = async (waitTimeMinutes: number) => {
+    if (!bar) return;
+    try {
+      await submitWaitTimeReport(bar.bar_id, waitTimeMinutes);
+      // Refresh the bar details after submitting to show updated wait time
+      await loadBarDetail();
+    } catch (err: any) {
+      throw err;
+    }
+  };
+
   // ── Helpers ────────────────────────────────────────────────────────
 
   const formatLastUpdated = (timestamp: string | null): string => {
@@ -100,6 +115,7 @@ export default function BarDetailScreen({ route, navigation }: Props) {
 
   // ── Main detail UI ─────────────────────────────────────────────────
   return (
+    <>
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.scrollContent}
@@ -174,6 +190,16 @@ export default function BarDetailScreen({ route, navigation }: Props) {
         </View>
       </View>
 
+      {/* ── Submit report button ────────────────────────────────────── */}
+      <View style={styles.section}>
+        <TouchableOpacity
+          style={styles.submitButton}
+          onPress={() => setShowReportModal(true)}
+        >
+          <Text style={styles.submitButtonText}>📍 Report Wait Time</Text>
+        </TouchableOpacity>
+      </View>
+
       {/* ── Recent reports placeholder ──────────────────────────────── */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Recent Reports</Text>
@@ -185,6 +211,15 @@ export default function BarDetailScreen({ route, navigation }: Props) {
         </View>
       </View>
     </ScrollView>
+
+    {/* Submit report modal */}
+    <SubmitReportModal
+      visible={showReportModal}
+      barName={bar?.name || ""}
+      onClose={() => setShowReportModal(false)}
+      onSubmit={handleSubmitReport}
+    />
+    </>
   );
 }
 
@@ -303,6 +338,20 @@ const styles = StyleSheet.create({
   statLabel: {
     fontSize: fontSizes.sm,
     color: colors.textMuted,
+  },
+
+  // Submit button
+  submitButton: {
+    backgroundColor: colors.accent,
+    borderRadius: radii.md,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    alignItems: "center",
+  },
+  submitButtonText: {
+    color: "white",
+    fontSize: fontSizes.body,
+    fontWeight: "700",
   },
 
   // Placeholder
