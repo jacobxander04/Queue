@@ -70,6 +70,7 @@ async function handleResponse<T>(response: Response): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+
 // ── Public API functions ───────────────────────────────────────────────
 
 /**
@@ -126,3 +127,4 @@ export async function submitWaitTimeReport(
 
   return handleResponse<WaitTimeReport>(response);
 }
+
